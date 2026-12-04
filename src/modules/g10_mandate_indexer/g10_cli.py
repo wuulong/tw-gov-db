@@ -8,7 +8,7 @@ category: gov_meta
 spec: events-2026Q3/gov-db-in/tw-gov-db/docs/specs/SPECIFICATION_g30.md
 manual: scripts/manuals/g10_cli.md
 dependencies: sqlite3, json, sys, os, re
-cgs_version: 2.4
+cgs_version: 2.6
 compat: posix
 pipe_recipes:
   - cat: 歷史機關清洗 ➔ 現行機關對位
@@ -26,7 +26,7 @@ import sqlite3
 import re
 from datetime import datetime
 
-__cli_spec_version__ = "2.4"
+__cli_spec_version__ = "2.6"
 
 DB_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../data/master_agencies.sqlite"))
 OID_CSV_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../../../data/open-data/downloads/政府機關唯一識別代碼(OID)_1.csv"))

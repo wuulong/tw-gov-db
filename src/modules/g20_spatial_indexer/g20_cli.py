@@ -13,7 +13,7 @@ import json
 import re
 import sqlite3
 
-__cli_spec_version__ = "2.4"
+__cli_spec_version__ = "2.6"
 
 # Global database connection path
 DB_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../data/universal_keys.sqlite"))

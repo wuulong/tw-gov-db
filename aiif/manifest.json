@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "project_id": "tw-gov-db",
+  "project_name": "台灣政府開放資料中樞 (tw-gov-db)",
+  "cgs_version": "2.6",
+  "entry_cli": "python scripts/govdb_cli.py",
+  "tools": [
+    {
+      "name": "govdb_cli.py",
+      "script_path": "scripts/govdb_cli.py",
+      "description": "台灣政府開放資料中樞 (tw-gov-db) 工具腳本 govdb_cli.py",
+      "commands": [],
+      "standard_cmd": "python events-2026Q3/gov-db-in/tw-gov-db/scripts/govdb_cli.py --help",
+      "ai_guidance": "執行 `python events-2026Q3/gov-db-in/tw-gov-db/scripts/govdb_cli.py --help` 檢視完整參數。"
+    },
+    {
+      "name": "compile_full_book.py",
+      "script_path": "scripts/compile_full_book.py",
+      "description": "台灣政府開放資料中樞 (tw-gov-db) 工具腳本 compile_full_book.py",
+      "commands": [],
+      "standard_cmd": "python events-2026Q3/gov-db-in/tw-gov-db/scripts/compile_full_book.py --help",
+      "ai_guidance": "執行 `python events-2026Q3/gov-db-in/tw-gov-db/scripts/compile_full_book.py --help` 檢視完整參數。"
+    },
+    {
+      "name": "ingest_wra_stations.py",
+      "script_path": "scripts/ingest_wra_stations.py",
+      "description": "台灣政府開放資料中樞 (tw-gov-db) 工具腳本 ingest_wra_stations.py",
+      "commands": [],
+      "standard_cmd": "python events-2026Q3/gov-db-in/tw-gov-db/scripts/ingest_wra_stations.py --help",
+      "ai_guidance": "執行 `python events-2026Q3/gov-db-in/tw-gov-db/scripts/ingest_wra_stations.py --help` 檢視完整參數。"
+    },
+    {
+      "name": "init_db.py",
+      "script_path": "scripts/init_db.py",
+      "description": "台灣政府開放資料中樞 (tw-gov-db) 工具腳本 init_db.py",
+      "commands": [],
+      "standard_cmd": "python events-2026Q3/gov-db-in/tw-gov-db/scripts/init_db.py --help",
+      "ai_guidance": "執行 `python events-2026Q3/gov-db-in/tw-gov-db/scripts/init_db.py --help` 檢視完整參數。"
+    },
+    {
+      "name": "init_g60_tables.py",
+      "script_path": "scripts/init_g60_tables.py",
+      "description": "台灣政府開放資料中樞 (tw-gov-db) 工具腳本 init_g60_tables.py",
+      "commands": [],
+      "standard_cmd": "python events-2026Q3/gov-db-in/tw-gov-db/scripts/init_g60_tables.py --help",
+      "ai_guidance": "執行 `python events-2026Q3/gov-db-in/tw-gov-db/scripts/init_g60_tables.py --help` 檢視完整參數。"
+    },
+    {
+      "name": "init_universal_keys.py",
+      "script_path": "scripts/init_universal_keys.py",
+      "description": "台灣政府開放資料中樞 (tw-gov-db) 工具腳本 init_universal_keys.py",
+      "commands": [],
+      "standard_cmd": "python events-2026Q3/gov-db-in/tw-gov-db/scripts/init_universal_keys.py --help",
+      "ai_guidance": "執行 `python events-2026Q3/gov-db-in/tw-gov-db/scripts/init_universal_keys.py --help` 檢視完整參數。"
+    },
+    {
+      "name": "sync_wra_civ_rivers.py",
+      "script_path": "scripts/sync_wra_civ_rivers.py",
+      "description": "台灣政府開放資料中樞 (tw-gov-db) 工具腳本 sync_wra_civ_rivers.py",
+      "commands": [],
+      "standard_cmd": "python events-2026Q3/gov-db-in/tw-gov-db/scripts/sync_wra_civ_rivers.py --help",
+      "ai_guidance": "執行 `python events-2026Q3/gov-db-in/tw-gov-db/scripts/sync_wra_civ_rivers.py --help` 檢視完整參數。"
+    },
+    {
+      "name": "universal_keys_ingester.py",
+      "script_path": "scripts/universal_keys_ingester.py",
+      "description": "台灣政府開放資料中樞 (tw-gov-db) 工具腳本 universal_keys_ingester.py",
+      "commands": [],
+      "standard_cmd": "python events-2026Q3/gov-db-in/tw-gov-db/scripts/universal_keys_ingester.py --help",
+      "ai_guidance": "執行 `python events-2026Q3/gov-db-in/tw-gov-db/scripts/universal_keys_ingester.py --help` 檢視完整參數。"
+    }
+  ]
+}

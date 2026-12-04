@@ -9,7 +9,7 @@ category: gov_meta
 spec: events-2026Q3/gov-db-in/tw-gov-db/docs/specs/SPECIFICATION_g40.md
 manual: scripts/manuals/g50_cli.md
 dependencies: sqlite3, json, sys, os, re, datetime
-cgs_version: 2.4
+cgs_version: 2.6
 compat: posix
 pipe_recipes:
   - cat: 開放資料異質民國年清洗 ➔ 現行機關對位 ➔ 空間正規化
@@ -34,7 +34,7 @@ try:
 except (ImportError, ValueError):
     from lunar_engine import solar_to_lunar, lunar_to_solar, get_solar_terms_for_year
 
-__cli_spec_version__ = "2.4"
+__cli_spec_version__ = "2.6"
 
 # 定錨 universal_keys.sqlite 路徑
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))

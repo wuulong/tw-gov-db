@@ -18,7 +18,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-__cli_spec_version__ = "2.4"
+__cli_spec_version__ = "2.6"
 
 MODULE_ROOT = Path(__file__).resolve().parent
 GOV_SRC = MODULE_ROOT.parents[1]

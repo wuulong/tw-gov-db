@@ -11,7 +11,7 @@ manual: scripts/manuals/g30_cli.md
 compat: posix_windows
 """
 
-__cli_spec_version__ = "2.4"
+__cli_spec_version__ = "2.6"
 __version__ = "1.0.0"
 
 import os
