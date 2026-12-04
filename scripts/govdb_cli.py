@@ -117,6 +117,7 @@ def get_schema() -> Dict[str, Any]:
             "domains": {"description": "檢視已實體化展開之部會子專案 (支援 Pipe 篩選)", "aliases": ["list-domains"]},
             "stat": {"description": "顯示 DB 資料筆數與健康度指標統計", "aliases": ["metrics"]},
             "status": {"description": "掃描並顯示所有資料庫之 Table/View 筆數統計", "aliases": ["tables", "views"]},
+            "resolve-tax-id": {"description": "跨部會統一編號路由查詢 (GOV-300 / GOV-A09 / GOV-A19 / GOV-A18, 支援 Pipe)", "aliases": ["tax-id"], "params": ["tax_id"]},
             "schema": {"description": "輸出 JSON Schema 與路由地圖"},
             "version": {"description": "顯示版本與 CGS 規範資訊"}
         },
@@ -292,6 +293,64 @@ def search_zipcode(query_str: str, db_dir: Optional[Path] = None) -> List[Dict[s
     return [{"zipcode": r[0], "city_name": r[1], "district_name": r[2], "admin_code": r[3] or ""} for r in rows]
 
 
+def resolve_tax_id(tax_id: str) -> Dict[str, Any]:
+    """跨部會統一編號路由查詢 (GOV-300 + GOV-A09 / GOV-A19 / GOV-A18)"""
+    tid = tax_id.strip()
+    result: Dict[str, Any] = {
+        "tax_id": tid,
+        "gov_300": {"found": False},
+        "domains": {},
+    }
+
+    # 1. 查詢 GOV-300 universal_keys.sqlite (corporate_registry / npo_registry)
+    uk_db = DB_PATH.parent / "universal_keys.sqlite"
+    if not uk_db.exists():
+        uk_db = Path(__file__).resolve().parents[1] / "data" / "universal_keys.sqlite"
+    if uk_db.exists():
+        conn = sqlite3.connect(str(uk_db))
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        row = cur.execute(
+            "SELECT tax_id, company_name, registered_address, admin_code FROM corporate_registry WHERE tax_id = ?",
+            (tid,),
+        ).fetchone()
+        if row:
+            result["gov_300"] = {"found": True, "table": "corporate_registry", **dict(row)}
+        else:
+            npo = cur.execute(
+                "SELECT npo_id, npo_name, npo_type, city_name, address FROM npo_registry WHERE npo_id = ?",
+                (tid,),
+            ).fetchone()
+            if npo:
+                result["gov_300"] = {"found": True, "table": "npo_registry", **dict(npo)}
+        conn.close()
+
+    # 2. 透過 DomainRegistryResolver 路由至各部會 (GOV-A09, GOV-A19, GOV-A18)
+    target_domains = {
+        "GOV-A09": ("search", [tid, "-j"]),
+        "GOV-A19": ("search", [tid, "-j"]),
+        "GOV-A18": ("search", [tid, "-j"]),
+    }
+    try:
+        tw_gov_root = Path(__file__).resolve().parents[1]
+        if str(tw_gov_root) not in sys.path:
+            sys.path.insert(0, str(tw_gov_root))
+        from src.core.domain_registry_resolver import DomainRegistryResolver
+
+        resolver = DomainRegistryResolver()
+        for dom_code, (subcmd, cli_args) in target_domains.items():
+            try:
+                out = resolver.run_domain_cli(dom_code, subcmd, cli_args)
+                result["domains"][dom_code] = {"status": "OK", "output": out}
+            except Exception as exc:
+                result["domains"][dom_code] = {"status": "UNAVAILABLE", "reason": str(exc)}
+    except Exception as exc:
+        for dom_code in target_domains:
+            result["domains"][dom_code] = {"status": "RESOLVER_ERROR", "reason": str(exc)}
+
+    return result
+
+
 # --- CGS v2.4 CLI 進入點區塊 (只在此處呼叫 sys.exit) ---
 def main():
     parent_parser = argparse.ArgumentParser(add_help=False)
@@ -342,6 +401,10 @@ def main():
 
     # 10. version
     subparsers.add_parser("version", parents=[parent_parser], help="顯示版本與 CGS 規範資訊")
+
+    # 11. resolve-tax-id
+    tax_parser = subparsers.add_parser("resolve-tax-id", aliases=["tax-id"], parents=[parent_parser], help="跨部會統一編號路由查詢")
+    tax_parser.add_argument("tax_id", nargs="?", default=None, help="8 碼統一編號")
 
     args = parser.parse_args()
 
@@ -549,6 +612,31 @@ def main():
                 print(f"📮 郵遞區號與行政區碼查詢結果 ({len(all_results)} 筆):", file=sys.stderr)
                 for r in all_results:
                     print(f" • [{r['zipcode']}] {r['city_name']}{r['district_name']} (行政區碼: {r['admin_code']})")
+
+        elif cmd in ["resolve-tax-id", "tax-id"]:
+            tax_ids = []
+            if args.tax_id:
+                tax_ids.append(args.tax_id.strip())
+            else:
+                tax_ids.extend(read_pipe_lines())
+
+            if not tax_ids:
+                log_msg("ERROR", "未提供統一編號，且 stdin 管道亦無資料！", verbose=True, json_mode=args.json)
+                sys.exit(1)
+
+            all_results = [resolve_tax_id(tid) for tid in tax_ids]
+            if args.json:
+                print(json.dumps(all_results, ensure_ascii=False, separators=(',', ':')))
+            elif args.quiet:
+                for r in all_results:
+                    name = r.get("gov_300", {}).get("company_name") or "NOT_FOUND"
+                    print(f"{r['tax_id']}:{name}")
+            else:
+                for r in all_results:
+                    print(f"🏢 跨部會統編路由結果 [{r['tax_id']}]:")
+                    print(f" • GOV-300 (通用基石): {r['gov_300']}")
+                    for dom, info in r["domains"].items():
+                        print(f" • {dom}: {info.get('status')}")
 
         sys.exit(0)
 
