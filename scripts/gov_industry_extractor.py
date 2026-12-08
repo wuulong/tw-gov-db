@@ -27,7 +27,8 @@ def prepare_ministry(ministry: str, out_dir: Path, push_spooler: bool = False) -
 
     rows = [
         r for r in list_laws(keyword=ministry, limit=200)
-        if "處務規程" in r["xml_law_name"] or "組織規程" in r["xml_law_name"]
+        if any(k in r["xml_law_name"] for k in ("處務規程", "組織規程", "組織法", "辦事細則"))
+        and r["xml_law_name"] != "行政院組織法"
     ]
     target_dir = out_dir / ministry
     target_dir.mkdir(parents=True, exist_ok=True)
