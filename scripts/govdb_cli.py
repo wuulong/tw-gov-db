@@ -422,6 +422,22 @@ def main():
     p_charter.add_argument("target", nargs="?", default="", help="OID 或 domain_code (如 GOV-A18)")
     p_charter.add_argument("--audit", action="store_true", help="掃描所有機關並列出缺少處務規範的遺漏節點")
 
+    p_lineage = subparsers.add_parser("lineage", parents=[parent_parser], help="查詢組織沿革與舊法管轄權對齊 (SUCCEEDS)")
+    p_lineage.add_argument("query", nargs="?", default="", help="舊機關或現制機關名稱 (如 環保署、農委會、營建署)")
+    p_lineage.add_argument("--sync", action="store_true", help="同步組織沿革 SUCCEEDS 邊至知識圖譜")
+
+    subparsers.add_parser("audit-jurisdiction", parents=[parent_parser], help="診斷跨部會權責重疊熱區與權責真空/孤立節點")
+
+    p_cosign = subparsers.add_parser("cosign", parents=[parent_parser], help="公文會辦與請購簽核自動推薦 (主辦/會辦單位)")
+    p_cosign.add_argument("text", help="公文主旨、計畫書摘要或採購需求描述")
+
+    p_blast = subparsers.add_parser("blast", parents=[parent_parser], help="計算指定法規或主題修正的連鎖衝擊半徑 (BFS)")
+    p_blast.add_argument("law", help="法規名稱或關鍵字 (如 食品安全衛生管理法、食品)")
+    p_blast.add_argument("--depth", type=int, default=2, help="圖譜追蹤深度 (預設 2)")
+
+    p_wf = subparsers.add_parser("workflow", parents=[parent_parser], help="組裝跨部會申辦時序路徑 (Compliance Workflow DAG)")
+    p_wf.add_argument("topic", help="申辦主題 (如 食品、農地光電、醫療器材)")
+
     # 6. status / tables / views
     subparsers.add_parser("status", aliases=["tables", "views"], parents=[parent_parser], help="掃描並顯示所有資料庫之 Table/View 筆數統計")
 
@@ -626,6 +642,77 @@ def main():
                 for d in domains:
                     print(f" • [{d['domain_id']}] {d['domain_name']} ➔ 根機關: {d['root_agency_name']} (OID: {d['root_agency_oid']}) [路徑: {d['repo_path']}]")
 
+        elif cmd == "workflow":
+            from workflow_synthesizer import synthesize_workflow
+            org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
+            res = synthesize_workflow(str(org_db), args.topic, limit=getattr(args, "limit", 8))
+            if args.json:
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+            else:
+                print(f"🗺️ 跨部會申辦時序路徑：{res['topic']} (共 {res['total_steps']} 步驟)")
+                for s in res["steps"]:
+                    print(f"  Step {s['step']} [{s['stage']}] ➔ {s['agency_or_unit']}")
+                    print(f"      動作：{s['action']} | 依據：{s['basis']}")
+        elif cmd == "blast":
+            from blast_radius import compute_blast_radius
+            org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
+            res = compute_blast_radius(str(org_db), args.law, max_depth=args.depth)
+            if args.json:
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+            else:
+                print(f"💥 連鎖衝擊半徑分析：{res['query']} (深度 {res.get('max_depth', 2)})")
+                print(f"  起點節點：{len(res['seed_nodes'])} 個 | 受影響節點：{res.get('impacted_count', 0)} 個")
+                for p in res.get("impact_paths", []):
+                    print(f"  [L{p['depth']}] {p['from_label']} --({p['rel_type']})--> [{p['to_type']}] {p['to_label']} ({p['evidence']})")
+        elif cmd == "cosign":
+            from cosign_recommender import recommend_cosign
+            org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
+            res = recommend_cosign(str(org_db), args.text, limit=getattr(args, "limit", 8))
+            if args.json:
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+            else:
+                print(f"📝 公文/採購會辦推薦：{res['query']}")
+                if res["lead_unit"]:
+                    lu = res["lead_unit"]
+                    print(f"\n🎯 建議主辦單位：{lu['unit_name']} ({lu['source']}, 分數 {lu['score']})")
+                if res["cosign_units"]:
+                    print("\n🤝 建議會辦單位：")
+                    for cu in res["cosign_units"]:
+                        print(f"  - {cu['unit_name']} ({cu['source']}, 分數 {cu['score']})")
+                if res["rule_matches"]:
+                    print("\n⚖️ 跨部會法規規則依據：")
+                    for rm in res["rule_matches"]:
+                        print(f"  - {rm}")
+        elif cmd == "audit-jurisdiction":
+            from jurisdiction_auditor import audit_jurisdiction
+            org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
+            res = audit_jurisdiction(str(org_db), limit=getattr(args, "limit", 15))
+            if args.json:
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+            else:
+                s = res["summary"]
+                print(f"🔎 權責重疊與真空診斷：重疊主題 {s['overlap_topics_count']} 項 | 缺 Level 2 部會 {s['l1_without_l2_count']} 個 | 孤立業務單位 {s['isolated_l2_units_count']} 個")
+                print("\n🔥 跨部會權責重疊熱區 (Top 10)：")
+                for o in res["overlaps"][:10]:
+                    print(f"  - 【{o['topic']}】{o['agency_count']} 部會 / {o['unit_count']} 司署：{', '.join(o['agencies'])}")
+                if res["gaps"]["l1_without_l2"]:
+                    print("\n⚠️ 尚無 Level 2 單位的部會：")
+                    for g in res["gaps"]["l1_without_l2"]:
+                        print(f"  - [{g['domain_code']}] {g['agency_name']}")
+        elif cmd == "lineage":
+            from org_lineage import resolve_lineage, sync_lineage_to_graph
+            org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
+            if args.sync:
+                sync_res = sync_lineage_to_graph(str(org_db))
+                print(json.dumps(sync_res, ensure_ascii=False, indent=2) if args.json else f"✅ 已同步組織沿革至圖譜：{sync_res['edges_synced']} 條 SUCCEEDS 邊")
+            else:
+                res = resolve_lineage(str(org_db), args.query)
+                if args.json:
+                    print(json.dumps(res, ensure_ascii=False, indent=2))
+                else:
+                    print(f"🏛️ 組織沿革查詢：{res['query']}")
+                    for m in res["matches"]:
+                        print(f"  - {m['legacy_name']} ➔ [{m['current_id']}] {m['current_name']} ({m['evidence']})")
         elif cmd == "charter":
             from charter_resolver import audit_charter_gaps, resolve_charter_by_oid
             org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
