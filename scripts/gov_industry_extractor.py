@@ -39,6 +39,7 @@ def prepare_ministry(ministry: str, out_dir: Path, push_spooler: bool = False) -
         summary = r.get("llm_summary") or ""
         schema_hint = json.dumps(
             {"pcode": pcode, "law_name": name, "divisions": [{"name": "組室名稱", "industries": ["管轄產業1", "管轄產業2"]}]},
+            # 注意：請自動忽略秘書室/處、人事、政風、主計、會計等內部幕僚單位，只針對外部業務司處與署局萃取具體管轄產業。
             ensure_ascii=False,
         )
         prompt_text = (

@@ -405,6 +405,11 @@ def main():
     subparsers.add_parser("stat", aliases=["metrics"], parents=[parent_parser], help="顯示 DB 統計與指標")
     p_prof = subparsers.add_parser("profile", parents=[parent_parser], help="查詢部會執掌、業務特性與模組藍圖")
     p_prof.add_argument("keyword", nargs="?", default="", help="部會名稱、domain_code 或兩碼前綴")
+    p_need = subparsers.add_parser("need", parents=[parent_parser], help="跨部會模組需求帳本 (add / list)")
+    p_need.add_argument("action", choices=["add", "list"], help="動作: add | list")
+    p_need.add_argument("target_module", nargs="?", default="", help="目標模組代號 (如 tc20, lb10)")
+    p_need.add_argument("summary", nargs="?", default="", help="需求內容說明")
+    p_need.add_argument("--from", dest="source_project", default="unknown", help="提出需求之來源專案")
 
     # 6. status / tables / views
     subparsers.add_parser("status", aliases=["tables", "views"], parents=[parent_parser], help="掃描並顯示所有資料庫之 Table/View 筆數統計")
@@ -610,6 +615,48 @@ def main():
                 for d in domains:
                     print(f" • [{d['domain_id']}] {d['domain_name']} ➔ 根機關: {d['root_agency_name']} (OID: {d['root_agency_oid']}) [路徑: {d['repo_path']}]")
 
+        elif cmd == "need":
+            import sqlite3 as _sq
+            from datetime import datetime as _dt, timezone as _tz
+            org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
+            _conn = _sq.connect(org_db)
+            _conn.execute("""
+                CREATE TABLE IF NOT EXISTS module_need_requests (
+                    need_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    source_project TEXT NOT NULL,
+                    target_module TEXT NOT NULL,
+                    need_summary TEXT NOT NULL,
+                    priority TEXT DEFAULT 'NORMAL',
+                    status TEXT DEFAULT 'OPEN',
+                    attribute_json TEXT DEFAULT '{}',
+                    created_at TEXT
+                )
+            """)
+            if args.action == "add":
+                if not args.target_module or not args.summary:
+                    print("add 需要提供 target_module 與 summary", file=sys.stderr)
+                    sys.exit(1)
+                now = _dt.now(_tz.utc).isoformat()
+                _conn.execute(
+                    "INSERT INTO module_need_requests (source_project, target_module, need_summary, created_at) VALUES (?, ?, ?, ?)",
+                    (args.source_project, args.target_module.lower(), args.summary, now),
+                )
+                _conn.commit()
+                res = {"status": "OPEN", "target_module": args.target_module.lower(), "source_project": args.source_project, "summary": args.summary}
+                print(json.dumps(res, ensure_ascii=False) if args.json else f"✅ 已登記需求 [{args.target_module.lower()}] <- {args.source_project}: {args.summary}")
+            else:
+                rows = _conn.execute(
+                    "SELECT need_id, target_module, source_project, need_summary, status, created_at FROM module_need_requests ORDER BY need_id DESC LIMIT 50"
+                ).fetchall()
+                items = [{"need_id": r[0], "target_module": r[1], "source_project": r[2], "summary": r[3], "status": r[4], "created_at": r[5]} for r in rows]
+                if args.json:
+                    print(json.dumps(items, ensure_ascii=False, separators=(",", ":")))
+                else:
+                    print(f"📋 跨部會模組需求帳本 (共 {len(items)} 筆):")
+                    for it in items:
+                        print(f"  #{it['need_id']} [{it['status']}] {it['target_module']} <- {it['source_project']} | {it['summary']}")
+            _conn.close()
+
         elif cmd == "profile":
             import sqlite3 as _sq
             org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
@@ -620,8 +667,8 @@ def main():
             kw = (args.keyword or "").strip()
             if kw:
                 rows = _conn.execute(
-                    "SELECT domain_code, prefix, agency_name, attribute_json FROM ministry_mandate_profiles WHERE agency_name LIKE ? OR domain_code LIKE ? OR prefix = ?",
-                    (f"%{kw}%", f"%{kw}%", kw.lower()),
+                    "SELECT domain_code, prefix, agency_name, attribute_json FROM ministry_mandate_profiles WHERE agency_name LIKE ? OR domain_code LIKE ? OR prefix = ? OR attribute_json LIKE ?",
+                    (f"%{kw}%", f"%{kw}%", kw.lower(), f"%{kw}%"),
                 ).fetchall()
             else:
                 rows = _conn.execute("SELECT domain_code, prefix, agency_name, attribute_json FROM ministry_mandate_profiles").fetchall()
