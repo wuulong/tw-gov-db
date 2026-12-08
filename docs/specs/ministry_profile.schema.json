@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tw-gov-db.local/schemas/ministry_profile.schema.json",
+  "title": "Taiwan Ministry Mandate & Data Profile Schema",
+  "description": "部會執掌與開放資料業務特性 Profile 結構化契約（供本地 LLM 受控 JSON 輸出與 tw-gov-db 入庫驗證使用）",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "domain_code",
+    "prefix",
+    "agency_name",
+    "core_mandates",
+    "business_traits",
+    "suggested_modules",
+    "source",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "domain_code": { "type": "string", "pattern": "^GOV-[A-Z0-9-]+$" },
+    "prefix": { "type": "string", "pattern": "^[a-z]{2}$" },
+    "agency_name": { "type": "string" },
+    "oid": { "type": "string" },
+    "core_mandates": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 8
+    },
+    "business_traits": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "jurisdiction_industries": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "該部會依法管轄之主要產業類別（對齊 gov_industry_extractor 與 AI 基本法盤點）"
+    },
+    "data_hotspots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["provider", "dataset_count"],
+        "properties": {
+          "provider": { "type": "string" },
+          "dataset_count": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "suggested_modules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["module_code", "title", "agencies", "description"],
+        "properties": {
+          "module_code": { "type": "string", "pattern": "^[a-z]{2}[0-9]{2}$" },
+          "title": { "type": "string" },
+          "agencies": { "type": "array", "items": { "type": "string" } },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "attribute_json": {
+      "type": "object",
+      "description": "DGS v2.0 彈性擴充欄位"
+    },
+    "source": {
+      "type": "string",
+      "enum": ["local_llm_inferred", "human_verified", "official_law"]
+    },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

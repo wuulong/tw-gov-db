@@ -403,6 +403,8 @@ def main():
 
     # 5. stat / metrics
     subparsers.add_parser("stat", aliases=["metrics"], parents=[parent_parser], help="顯示 DB 統計與指標")
+    p_prof = subparsers.add_parser("profile", parents=[parent_parser], help="查詢部會執掌、業務特性與模組藍圖")
+    p_prof.add_argument("keyword", nargs="?", default="", help="部會名稱、domain_code 或兩碼前綴")
 
     # 6. status / tables / views
     subparsers.add_parser("status", aliases=["tables", "views"], parents=[parent_parser], help="掃描並顯示所有資料庫之 Table/View 筆數統計")
@@ -607,6 +609,34 @@ def main():
                 print(f"🌐 已實體化展開之部會專案 ({len(domains)} 個):")
                 for d in domains:
                     print(f" • [{d['domain_id']}] {d['domain_name']} ➔ 根機關: {d['root_agency_name']} (OID: {d['root_agency_oid']}) [路徑: {d['repo_path']}]")
+
+        elif cmd == "profile":
+            import sqlite3 as _sq
+            org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
+            if not org_db.exists():
+                print("找不到 local_gov_org.db", file=sys.stderr)
+                sys.exit(1)
+            _conn = _sq.connect(org_db)
+            kw = (args.keyword or "").strip()
+            if kw:
+                rows = _conn.execute(
+                    "SELECT domain_code, prefix, agency_name, attribute_json FROM ministry_mandate_profiles WHERE agency_name LIKE ? OR domain_code LIKE ? OR prefix = ?",
+                    (f"%{kw}%", f"%{kw}%", kw.lower()),
+                ).fetchall()
+            else:
+                rows = _conn.execute("SELECT domain_code, prefix, agency_name, attribute_json FROM ministry_mandate_profiles").fetchall()
+            _conn.close()
+            profiles = [{"domain_code": r[0], "prefix": r[1], "agency_name": r[2], "profile": json.loads(r[3] or "{}")} for r in rows]
+            if args.json:
+                print(json.dumps(profiles, ensure_ascii=False, separators=(",", ":")))
+            else:
+                for pr in profiles:
+                    pf = pr["profile"]
+                    print(f"🏛️ [{pr['domain_code']} / {pr['prefix']}] {pr['agency_name']}")
+                    print(f"  業務特性: {', '.join(pf.get('business_traits', []))}")
+                    print(f"  核心執掌: {' | '.join(pf.get('core_mandates', []))}")
+                    mods = [f"{m['module_code']}:{m['title']}" for m in pf.get('suggested_modules', [])]
+                    print(f"  建議模組: {', '.join(mods)}")
 
         elif cmd in ["stat", "metrics"]:
             stats = get_db_stats()
