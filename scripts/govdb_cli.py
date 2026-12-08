@@ -410,6 +410,17 @@ def main():
     p_need.add_argument("target_module", nargs="?", default="", help="目標模組代號 (如 tc20, lb10)")
     p_need.add_argument("summary", nargs="?", default="", help="需求內容說明")
     p_need.add_argument("--from", dest="source_project", default="unknown", help="提出需求之來源專案")
+    p_kg = subparsers.add_parser("kg", parents=[parent_parser], help="查詢跨部會知識圖譜 (CO_REGULATES / TRIGGERS / path)")
+    p_kg.add_argument("keyword", nargs="?", default="", help="主題關鍵字、部會代號，或輸入 path")
+    p_kg.add_argument("src", nargs="?", default="", help="path 模式起點 (如 GOV-A13)")
+    p_kg.add_argument("dst", nargs="?", default="", help="path 模式終點 (如 GOV-A21)")
+
+    p_who = subparsers.add_parser("who", parents=[parent_parser], help="查詢某件事情的主管機關與承辦二級單位")
+    p_who.add_argument("query", help="事件或業務關鍵字 (如 食品、農地光電、醫療器材)")
+
+    p_charter = subparsers.add_parser("charter", parents=[parent_parser], help="從 OID 解析處務規範（向上繼承/向下展開）或執行遺漏診斷")
+    p_charter.add_argument("target", nargs="?", default="", help="OID 或 domain_code (如 GOV-A18)")
+    p_charter.add_argument("--audit", action="store_true", help="掃描所有機關並列出缺少處務規範的遺漏節點")
 
     # 6. status / tables / views
     subparsers.add_parser("status", aliases=["tables", "views"], parents=[parent_parser], help="掃描並顯示所有資料庫之 Table/View 筆數統計")
@@ -614,6 +625,97 @@ def main():
                 print(f"🌐 已實體化展開之部會專案 ({len(domains)} 個):")
                 for d in domains:
                     print(f" • [{d['domain_id']}] {d['domain_name']} ➔ 根機關: {d['root_agency_name']} (OID: {d['root_agency_oid']}) [路徑: {d['repo_path']}]")
+
+        elif cmd == "charter":
+            from charter_resolver import audit_charter_gaps, resolve_charter_by_oid
+            org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
+            if args.audit or not args.target:
+                res = audit_charter_gaps(str(org_db))
+                if args.json:
+                    print(json.dumps(res, ensure_ascii=False, indent=2))
+                else:
+                    print(f"📊 處務規範遺漏診斷：共 {res['total_profiles']} 筆，已具備 {res['with_charter']} 筆")
+                    print(f"  - 缺漏 Level 1 部會：{res['missing_l1_count']} 筆")
+                    for m in res["missing_l1"][:10]:
+                        print(f"    • [{m['domain_code']}] {m['agency_name']} (OID: {m['oid']})")
+                    print(f"  - 缺漏 Level 2 單位：{res['missing_l2_count']} 筆")
+            else:
+                res = resolve_charter_by_oid(str(org_db), args.target)
+                if args.json:
+                    print(json.dumps(res, ensure_ascii=False, indent=2))
+                else:
+                    print(json.dumps(res, ensure_ascii=False, indent=2))
+        elif cmd == "who":
+            from authority_resolver import resolve_authority
+            org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
+            res = resolve_authority(str(org_db), args.query, limit=getattr(args, "limit", 10))
+            if args.json:
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+            else:
+                print(f"🔍 主管機關定位：{res['query']}")
+                if res["primary_agencies"]:
+                    print("\n🏛️ 中央主管部會：")
+                    for a in res["primary_agencies"]:
+                        print(f"  - [{a['domain_code']}] {a['agency_name']}")
+                if res["units"]:
+                    print("\n🏢 承辦二級單位（司/處/署）：")
+                    for u in res["units"]:
+                        print(f"  - [{u['parent_code']}] {u['unit_name']}")
+                if res["co_regulates"]:
+                    print("\n🕸️ 跨部會圖譜關聯：")
+                    for e in res["co_regulates"]:
+                        src_l = e.get("src_label") or e["src_id"]
+                        dst_l = e.get("dst_label") or e["dst_id"]
+                        print(f"  - ({e['rel_type']}) {src_l} ➔ {dst_l} [{e.get('evidence', '')}]")
+        elif cmd == "kg":
+            import sqlite3 as _sq
+            from collections import deque as _deque
+            org_db = Path(__file__).resolve().parents[1] / "data" / "local_gov_org.db"
+            _conn = _sq.connect(org_db)
+            kw = (args.keyword or "").strip()
+            if kw == "path" and args.src and args.dst:
+                all_edges = _conn.execute("SELECT src_id, rel_type, dst_id, evidence FROM kg_edges").fetchall()
+                _conn.close()
+                adj = {}
+                for s, r, d, ev in all_edges:
+                    adj.setdefault(s, []).append((r, d, ev))
+                q = _deque([(args.src, [])])
+                visited = {args.src}
+                found_path = None
+                while q:
+                    cur, path = q.popleft()
+                    if cur == args.dst:
+                        found_path = path
+                        break
+                    for r, nxt, ev in adj.get(cur, []):
+                        if nxt not in visited:
+                            visited.add(nxt)
+                            q.append((nxt, path + [{"src": cur, "rel": r, "dst": nxt, "evidence": ev}]))
+                if args.json:
+                    print(json.dumps({"src": args.src, "dst": args.dst, "path": found_path or []}, ensure_ascii=False))
+                else:
+                    if not found_path:
+                        print(f"❌ 找不到從 {args.src} 到 {args.dst} 的路徑")
+                    else:
+                        print(f"🛤️ 跨部會圖譜路徑 ({len(found_path)} 跳): {args.src} -> {args.dst}")
+                        for step in found_path:
+                            print(f"  {step['src']} --[{step['rel']}]--> {step['dst']} ({step['evidence']})")
+                return
+            if kw:
+                edges = _conn.execute(
+                    "SELECT src_id, rel_type, dst_id, evidence FROM kg_edges WHERE src_id LIKE ? OR dst_id LIKE ? OR evidence LIKE ? LIMIT 30",
+                    (f"%{kw}%", f"%{kw}%", f"%{kw}%"),
+                ).fetchall()
+            else:
+                edges = _conn.execute("SELECT src_id, rel_type, dst_id, evidence FROM kg_edges LIMIT 30").fetchall()
+            _conn.close()
+            items = [{"src_id": r[0], "rel_type": r[1], "dst_id": r[2], "evidence": r[3]} for r in edges]
+            if args.json:
+                print(json.dumps(items, ensure_ascii=False, separators=(",", ":")))
+            else:
+                print(f"🕸️ 跨部會知識圖譜查詢 ({len(items)} 條邊):")
+                for it in items:
+                    print(f"  {it['src_id']} --[{it['rel_type']}]--> {it['dst_id']}  ({it['evidence']})")
 
         elif cmd == "need":
             import sqlite3 as _sq
