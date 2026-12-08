@@ -331,6 +331,24 @@ def resolve_tax_id(tax_id: str) -> Dict[str, Any]:
         "GOV-A19": ("search", [tid, "-j"]),
         "GOV-A18": ("search", [tid, "-j"]),
     }
+    cfg_path = Path(__file__).resolve().parents[1] / "domain_map_config.json"
+    if cfg_path.exists():
+        try:
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            raw_doms = cfg.get("domains", cfg) if isinstance(cfg, dict) else cfg
+            items = raw_doms.values() if isinstance(raw_doms, dict) else raw_doms
+            for d in items:
+                if not isinstance(d, dict):
+                    continue
+                dcode = d.get("domain_code", "")
+                cmds = d.get("cli_commands") or []
+                if dcode and dcode not in target_domains and d.get("cli_entry_script"):
+                    if "search" in cmds:
+                        target_domains[dcode] = ("search", [tid, "-j"])
+                    elif "query" in cmds:
+                        target_domains[dcode] = ("query", [tid, "-j"])
+        except Exception:
+            pass
     try:
         tw_gov_root = Path(__file__).resolve().parents[1]
         if str(tw_gov_root) not in sys.path:
@@ -557,7 +575,24 @@ def main():
                     print(f" • '{a['raw_publisher_name']}' ➔ {a['agency_name']} (OID: {a['mapped_agency_oid']}) [信心分數: {a['confidence_score']}]")
 
         elif cmd in ["domains", "list-domains"]:
-            domains = get_domain_deployments()
+            cfg_path = Path(__file__).resolve().parents[1] / "domain_map_config.json"
+            if cfg_path.exists():
+                cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+                raw_domains = cfg.get("domains", cfg) if isinstance(cfg, dict) else cfg
+                items = raw_domains.values() if isinstance(raw_domains, dict) else raw_domains
+                domains = [
+                    {
+                        "domain_id": d.get("domain_code", d.get("domain_id", "")),
+                        "domain_name": d.get("agency_name", d.get("domain_name", "")),
+                        "root_agency_name": d.get("agency_name", d.get("root_agency_name", "")),
+                        "root_agency_oid": d.get("oid", d.get("root_agency_oid", "")),
+                        "repo_path": d.get("repo_path", ""),
+                    }
+                    for d in items
+                    if isinstance(d, dict)
+                ]
+            else:
+                domains = get_domain_deployments()
             pipe_filters = read_pipe_lines()
             if pipe_filters:
                 filter_set = set(f.upper() for f in pipe_filters)

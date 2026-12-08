@@ -1,0 +1,343 @@
+{
+  "schema_version": "1.0",
+  "level": 1,
+  "total_count": 22,
+  "root": {
+    "node_id": "TW-LOCAL-ROOT",
+    "name": "中華民國地方自治團體",
+    "level": 0,
+    "org_category": "root"
+  },
+  "nodes": [
+    {
+      "node_id": "TW-LOCAL-TPE",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "臺北市政府",
+      "short_name": "臺北市",
+      "county_city": "臺北市",
+      "gov_type": "special_municipality",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "北部",
+        "opendata_url": "https://data.taipei/",
+        "openapi_spec_url": "待確認 (提及 API 介接，但未明確指出 OpenAPI/Swagger)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-NWT",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "新北市政府",
+      "short_name": "新北市",
+      "county_city": "新北市",
+      "gov_type": "special_municipality",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "北部",
+        "opendata_url": "https://data.ntpc.gov.tw/",
+        "openapi_spec_url": "https://data.ntpc.gov.tw/openapi/swagger-ui/index.html?configUrl=/api/v1/openapi/swagger/config"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-TAO",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "桃園市政府",
+      "short_name": "桃園市",
+      "county_city": "桃園市",
+      "gov_type": "special_municipality",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "北部",
+        "opendata_url": "https://data.tycg.gov.tw/",
+        "openapi_spec_url": "https://data.tycg.gov.tw/swagger-ui.html"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-TXG",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "臺中市政府",
+      "short_name": "臺中市",
+      "county_city": "臺中市",
+      "gov_type": "special_municipality",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "中部",
+        "opendata_url": "https://datacenter.taichung.gov.tw/",
+        "openapi_spec_url": "https://datacenter.taichung.gov.tw/swagger/yaml/387410000A"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-TNN",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "臺南市政府",
+      "short_name": "臺南市",
+      "county_city": "臺南市",
+      "gov_type": "special_municipality",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "南部",
+        "opendata_url": "https://www.tainan.gov.tw/",
+        "openapi_spec_url": "https://www.tainan.gov.tw/API/V3/docs"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-KHH",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "高雄市政府",
+      "short_name": "高雄市",
+      "county_city": "高雄市",
+      "gov_type": "special_municipality",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "南部",
+        "opendata_url": "https://data.kcg.gov.tw/",
+        "openapi_spec_url": "https://testapi.kcg.gov.tw/Od/api/doc/od2"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-KEE",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "基隆市政府",
+      "short_name": "基隆市",
+      "county_city": "基隆市",
+      "gov_type": "provincial_city",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "北部",
+        "opendata_url": "https://www.klcg.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-HSZ",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "新竹市政府",
+      "short_name": "新竹市",
+      "county_city": "新竹市",
+      "gov_type": "provincial_city",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "北部",
+        "opendata_url": "http://webopenapi.hccg.gov.tw/",
+        "openapi_spec_url": "http://webopenapi.hccg.gov.tw/openapi.json"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-CYI",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "嘉義市政府",
+      "short_name": "嘉義市",
+      "county_city": "嘉義市",
+      "gov_type": "provincial_city",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "南部",
+        "opendata_url": "https://www.chiayi.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-HSQ",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "新竹縣政府",
+      "short_name": "新竹縣",
+      "county_city": "新竹縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "北部",
+        "opendata_url": "https://www.hsinchu.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-MIA",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "苗栗縣政府",
+      "short_name": "苗栗縣",
+      "county_city": "苗栗縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "中部",
+        "opendata_url": "https://www.miaoli.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-CHA",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "彰化縣政府",
+      "short_name": "彰化縣",
+      "county_city": "彰化縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "中部",
+        "opendata_url": "https://www.chcg.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-NAN",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "南投縣政府",
+      "short_name": "南投縣",
+      "county_city": "南投縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "中部",
+        "opendata_url": "https://www.nantou.gov.tw/",
+        "openapi_spec_url": "待確認 (需前往網站尋找具體連結)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-YUN",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "雲林縣政府",
+      "short_name": "雲林縣",
+      "county_city": "雲林縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "中部",
+        "opendata_url": "https://www.yunlin.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-CYQ",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "嘉義縣政府",
+      "short_name": "嘉義縣",
+      "county_city": "嘉義縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "南部",
+        "opendata_url": "https://www.cyhg.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-PIF",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "屏東縣政府",
+      "short_name": "屏東縣",
+      "county_city": "屏東縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "南部",
+        "opendata_url": "https://www.pthg.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-ILA",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "宜蘭縣政府",
+      "short_name": "宜蘭縣",
+      "county_city": "宜蘭縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "東部",
+        "opendata_url": "https://opendata.e-land.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-HUA",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "花蓮縣政府",
+      "short_name": "花蓮縣",
+      "county_city": "花蓮縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "東部",
+        "opendata_url": "https://www.hl.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-TTT",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "臺東縣政府",
+      "short_name": "臺東縣",
+      "county_city": "臺東縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "東部",
+        "opendata_url": "https://www.taitung.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-PEN",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "澎湖縣政府",
+      "short_name": "澎湖縣",
+      "county_city": "澎湖縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "離島",
+        "opendata_url": "https://www.penghu.gov.tw/",
+        "openapi_spec_url": "待確認 (使用 CKAN 標準 API，未發現獨立 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-KIN",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "金門縣政府",
+      "short_name": "金門縣",
+      "county_city": "金門縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "離島",
+        "opendata_url": "https://data.kinmen.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現公開 OpenAPI/Swagger 文件)"
+      }
+    },
+    {
+      "node_id": "TW-LOCAL-LIE",
+      "parent_id": "TW-LOCAL-ROOT",
+      "name": "連江縣政府",
+      "short_name": "連江縣",
+      "county_city": "連江縣",
+      "gov_type": "county",
+      "level": 1,
+      "org_category": "local_government",
+      "attribute_json": {
+        "region": "離島",
+        "opendata_url": "https://www.matsu.gov.tw/",
+        "openapi_spec_url": "待確認 (未發現獨立 OpenAPI/Swagger 文件)"
+      }
+    }
+  ]
+}

@@ -7,6 +7,10 @@
 
 `tw-gov-db` (代號 **`GOV-300`** / 方案 A 權威行政院機關簡碼 `300000000A`) 是全台灣政府開放資料 (data.gov.tw) 作為語意對照、實體連結與 GraphRAG 零幻覺 Grounding 的**開源通用基石對照庫 (Mother Core Infrastructure)**。
 
+* **目前版本與成熟度**：`v0.3.1`（**Production-Ready**，跨部會總母庫）
+* **核心資料庫與規模**：`master_agencies.sqlite`（**7,956** 個機關）與 `universal_keys.sqlite`（NPO **23,218** 筆、行政區碼 **480** 筆等）
+* **統一 CLI 入口**：`python scripts/govdb_cli.py status --json` / `python scripts/gov_org_tree.py tree "經濟部"`
+
 本專案解決跨部會資料孤島、發布單位別名混亂、舊民國年格式偏離標準、巨量體積障礙與缺少空間對照整合鍵 6 大現實痛點，為全台灣政府資料治理與部會子專案 (`GOV-A19` 農業部 `tw-agro-db v0.7.1` 相容對接、`GOV-A13` 內政部、`GOV-A09` 經濟部) 提供統一的語意基石與三層式 Co-work 介面。
 
 ---
