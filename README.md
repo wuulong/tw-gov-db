@@ -114,3 +114,12 @@ tw-gov-db/
 ## 📄 授權條款 (License)
 
 本專案採用 [MIT License](LICENSE) 開源授權，歡迎社群自由使用、擴充與商業衍生。
+
+## Scope TUI 終端瞄準鏡 (CGS v2.6)
+```bash
+# 啟動 8-Tab 互動式終端瞄準鏡
+python src/cli/gov_scope.py
+
+# 靜態快照輸出
+python src/cli/gov_scope.py --tab 0 --snapshot
+```

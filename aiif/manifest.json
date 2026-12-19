@@ -68,6 +68,17 @@
       "commands": [],
       "standard_cmd": "python events-2026Q3/gov-db-in/tw-gov-db/scripts/universal_keys_ingester.py --help",
       "ai_guidance": "執行 `python events-2026Q3/gov-db-in/tw-gov-db/scripts/universal_keys_ingester.py --help` 檢視完整參數。"
+    },
+    {
+      "name": "gov_scope.py",
+      "script_path": "src/cli/gov_scope.py",
+      "description": "台灣政府開放資料總樞紐 (tw-gov-db) 8-Tab 終端互動瞄準鏡 (CGS v2.6)，支援 --tab 與 --snapshot。",
+      "commands": [
+        "tui",
+        "version"
+      ],
+      "standard_cmd": "python src/cli/gov_scope.py --tab 0 --snapshot",
+      "ai_guidance": "互動探索或快速檢視全庫水位時使用 `python src/cli/gov_scope.py --tab 0 --snapshot`。"
     }
   ]
 }
