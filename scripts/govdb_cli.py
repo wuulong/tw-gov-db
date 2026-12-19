@@ -23,7 +23,7 @@ from typing import Dict, List, Optional, Any
 # 顯式宣告 CGS 規格版號
 __cli_spec_version__ = "2.4"
 
-env_db_dir = os.environ.get("GOV_DB_DIR")
+env_db_dir = os.environ.get("HACP_DATA_DIR") or os.environ.get("GOV_DB_DIR")
 if env_db_dir:
     DB_PATH = Path(env_db_dir) / "master_agencies.sqlite"
 elif Path("/Volumes/D2024/data/gov-db-in/db/master_agencies.sqlite").exists():
