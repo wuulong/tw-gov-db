@@ -2,6 +2,7 @@
 
 - **Task ID**：`T261208-GOV-DEEP01`
 - **建立日期**：2026-12-08
+- **實作狀態**：✅ Phase 1 ~ Phase 5 全部完成並驗證（2026-12-08）
 - **目標資料庫**：`events-2026Q3/gov-db-in/tw-gov-db/data/local_gov_org.db`
 - **前置基座**：`./pa gov who`（主管機關定位）、`./pa gov charter`（階層式處務規範解析）、`kg_nodes` (1,804) / `kg_edges` (939)
 
@@ -36,5 +37,5 @@
 - **CLI**：`./pa gov blast "<法規名稱>" [--depth 2] [--json]`
 
 ### Phase 5：跨部會申辦「時序路徑組裝」(`Compliance Workflow DAG`)
-- **目標**：將法規中的「前置許可／同意函」條件組裝為有向無環圖（DAG），輸出「先找誰 ➔ 拿什麼文件 ➔ 再找誰」的標準申辦時序。
+- **目標**：將法規中的「前置許可／同意函」條件組裝為有向無環圖（DAG），輸出「先找誰 ➔ 拿什麼書件 ➔ 再找誰」的標準申辦時序。
 - **CLI**：`./pa gov workflow "<申辦主題>" [--json]`

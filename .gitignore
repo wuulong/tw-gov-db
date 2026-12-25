@@ -26,6 +26,10 @@ ontology/*.sqlite
 ontology/*.db
 db/*.sqlite
 db/*.db
+*.db-shm
+*.db-wal
+*.sqlite-shm
+*.sqlite-wal
 !ontology/*.meta.json
 
 # 5. 重構與臨時備份檔
